@@ -1,0 +1,7 @@
+{
+  "totem_cpm_compat.settings": "CPM for My Totem Dolls",
+  "totem_cpm_compat.animations": "Анимации CPM-тотемов",
+  "totem_cpm_compat.save_failed": "Не удалось сохранить. Настройка сбросится после перезапуска.",
+  "totem_cpm_compat.pose.standing": "Стоящий тотем",
+  "totem_cpm_compat.pose.seated": "Сидячий тотем"
+}

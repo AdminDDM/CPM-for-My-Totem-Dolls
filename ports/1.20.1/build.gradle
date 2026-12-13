@@ -1,0 +1,52 @@
+plugins {
+    id 'fabric-loom' version '1.10.5'
+}
+
+group = 'io.github.rolano'
+version = '1.0'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    modRuntimeOnly 'net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1'
+    modImplementation 'maven.modrinth:ygYU16dG:Go5Qi7Oy'
+    modImplementation 'maven.modrinth:h1E7sQNL:NtsrhQer'
+    modCompileOnly 'maven.modrinth:mOgUt4GM:lEkperf6'
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.5.4'
+}
+
+loom {
+    mixin.useLegacyMixinAp = false
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.compilerArgs.add '-proc:none'
+}
+
+base {
+    archivesName = 'cpm-for-my-totem-dolls'
+}
+
+remapJar {
+    archiveClassifier = 'mc1.20.1-fabric'
+}
+
+jar {
+    from('LICENSE')
+}

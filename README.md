@@ -36,12 +36,15 @@ Open the add-on's settings in **Mod Menu** to turn off **Animate CPM totems**. C
 
 ## Installation
 
-Version 1.0 is a **client-side Fabric add-on** for Minecraft Java **26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
+Version 1.0 is a **client-side Fabric add-on** for Minecraft Java **1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
 
 Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Then put the matching add-on JAR, Custom Player Models, and My Totem Doll into your client's `mods` folder. Mod Menu is optional and gives you access to the animation setting. No server installation is needed.
 
-| Minecraft | Custom Player Models (Fabric) | My Totem Doll (Fabric) |
+| Minecraft | Customizable Player Models (Fabric) | My Totem Doll (Fabric) |
 | --- | --- | --- |
+| 1.20.1 | [0.6.28a for 1.20–1.20.1](https://modrinth.com/mod/custom-player-models/version/NtsrhQer) | [2.6.0+1.20.1+fabric](https://modrinth.com/mod/my_totem_doll/version/Go5Qi7Oy) |
+| 1.21.1 | [0.6.28a for 1.21–1.21.1](https://modrinth.com/mod/custom-player-models/version/GYTnib08) | [2.6.0+1.21.1+fabric](https://modrinth.com/mod/my_totem_doll/version/TvRGMtQ2) |
+| 1.21.11 | [0.6.28a for 1.21.11](https://modrinth.com/mod/custom-player-models/version/XDLYtg3Y) | [2.3.3+1.21.11](https://modrinth.com/mod/my_totem_doll/version/VX3p0HFg) |
 | 26.1.2 | [0.6.28a for 26.1](https://modrinth.com/mod/custom-player-models/version/hcNBLX12) | [2.6.0+26.1+fabric](https://modrinth.com/mod/my_totem_doll/version/pkh96Lin) |
 | 26.2 | [0.6.28a for 26.2](https://modrinth.com/mod/custom-player-models/version/hZYpHt23) | [2.6.0+26.2+fabric](https://modrinth.com/mod/my_totem_doll/version/nufSSvwt) |
 | 26.3 | [0.6.28a for 26.3](https://modrinth.com/mod/custom-player-models/version/FpVAliIY) | [2.7.1+26.3+fabric](https://modrinth.com/mod/my_totem_doll/version/i13EztLH) |
@@ -54,5 +57,9 @@ Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](ht
   <img src="docs/totems-model-3.png" width="48%" alt="Both totems in use with a third CPM model">
   <img src="docs/pig-totems.png" width="48%" alt="A pig model next to its standing and seated totems">
 </p>
+
+## Building from source
+
+The root project targets Minecraft 26.1.2. The older Fabric ports are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), and [1.21.11](ports/1.21.11). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.1.2 project targets Java 25.
 
 [MIT License](LICENSE)

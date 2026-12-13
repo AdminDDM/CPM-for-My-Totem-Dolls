@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "totem_cpm_compat",
+  "version": "1.0",
+  "name": "CPM for My Totem Dolls",
+  "authors": [
+    "rolano"
+  ],
+  "environment": "client",
+  "mixins": [
+    "totem-cpm-compat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "my_totem_doll": "2.6.0+1.21.1+fabric",
+    "cpm": "0.6.28a"
+  },
+  "icon": "assets/totem_cpm_compat/icon.png",
+  "contact": {
+    "sources": "https://github.com/AdminDDM/CPM-for-My-Totem-Dolls"
+  },
+  "entrypoints": {
+    "modmenu": [
+      "rolano.totemcpm.TotemModMenu"
+    ]
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
