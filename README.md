@@ -36,7 +36,15 @@ Open the add-on's settings in **Mod Menu** to turn off **Animate CPM totems**. C
 
 ## Installation
 
-Version 1.0 is a **client-side Fabric add-on for Minecraft Java 26.1.2**. Install [Fabric Loader](https://fabricmc.net/use/installer/), [Fabric API](https://modrinth.com/mod/fabric-api), [Custom Player Models 0.6.28a](https://modrinth.com/mod/custom-player-models/version/hcNBLX12), and [My Totem Doll 2.6.0](https://modrinth.com/mod/my_totem_doll/version/pkh96Lin), then add this mod to your `mods` folder. Mod Menu is optional. No server installation is needed.
+Version 1.0 is a **client-side Fabric add-on** for Minecraft Java **26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
+
+Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Then put the matching add-on JAR, Custom Player Models, and My Totem Doll into your client's `mods` folder. Mod Menu is optional and gives you access to the animation setting. No server installation is needed.
+
+| Minecraft | Custom Player Models (Fabric) | My Totem Doll (Fabric) |
+| --- | --- | --- |
+| 26.1.2 | [0.6.28a for 26.1](https://modrinth.com/mod/custom-player-models/version/hcNBLX12) | [2.6.0+26.1+fabric](https://modrinth.com/mod/my_totem_doll/version/pkh96Lin) |
+| 26.2 | [0.6.28a for 26.2](https://modrinth.com/mod/custom-player-models/version/hZYpHt23) | [2.6.0+26.2+fabric](https://modrinth.com/mod/my_totem_doll/version/nufSSvwt) |
+| 26.3 | [0.6.28a for 26.3](https://modrinth.com/mod/custom-player-models/version/FpVAliIY) | [2.7.1+26.3+fabric](https://modrinth.com/mod/my_totem_doll/version/i13EztLH) |
 
 ## Gallery
 
