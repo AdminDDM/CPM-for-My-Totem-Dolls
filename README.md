@@ -43,7 +43,6 @@ Version 1.0 is a **client-side Fabric add-on for Minecraft Java 26.1.2**. Instal
 ![Standing and seated totems held by their player, dropped on the ground, and displayed in item frames](docs/totems-in-game.png)
 
 <p>
-  <img src="docs/totems-model-2.png" width="48%" alt="Both totems in use with another CPM model">
   <img src="docs/totems-model-3.png" width="48%" alt="Both totems in use with a third CPM model">
   <img src="docs/pig-totems.png" width="48%" alt="A pig model next to its standing and seated totems">
 </p>
