@@ -24,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ResolvableProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.lopymine.mtd.config.MyTotemDollConfig;
 import net.lopymine.mtd.config.rendering.HandRenderingConfig;
 import net.lopymine.mtd.doll.renderer.DollRenderContext;
@@ -47,6 +48,9 @@ public final class CpmDollRenderer {
     private static long generation;
     private static Direction frameDirection;
     private static int frameRotation;
+    private static final Map<ModelDefinition, FrameContact.Fit[]> frameFits = new WeakHashMap<>();
+    private static final FrameContact.Fit[] vanillaFrameFits =
+            {new FrameContact.Fit(), new FrameContact.Fit()};
     private static final Map<String, CompletableFuture<ResolvableProfile>> names = new LinkedHashMap<>(64, 0.75f, true);
     private static final Map<DollKey, Source> sources = new LinkedHashMap<>();
 
@@ -98,6 +102,7 @@ public final class CpmDollRenderer {
         if (mc.level != world) {
             world = mc.level;
             sources.clear();
+            frameFits.clear();
             names.clear();
         }
         Target target = find(mc, name.nick());
@@ -141,8 +146,22 @@ public final class CpmDollRenderer {
             if (doll == null) {
                 return false;
             }
-            transform(pose, type, name.seated());
-            renderModel(pose, buffers, doll, name.seated(), light, overlay);
+            FrameContact.Fit fit = null;
+            if (type == DollRenderContext.D_FIXED && frameDirection == Direction.UP) {
+                if (doll.definition() == null) {
+                    fit = vanillaFrameFits[doll.skin().model() == PlayerSkin.Model.SLIM ? 1 : 0];
+                } else {
+                    fit = frameFits.computeIfAbsent(doll.definition(),
+                            unused -> new FrameContact.Fit[] {new FrameContact.Fit(), new FrameContact.Fit()})[name.seated() ? 1 : 0];
+                }
+            }
+            transform(pose, type, name.seated(), fit);
+            FrameContact probe = fit == null ? null : fit.probe;
+            renderModel(pose, probe == null ? buffers : probe.wrap(buffers), doll, name.seated(), type, light, overlay);
+            if (probe != null) {
+                fit.update(probe);
+                fit.probe = null;
+            }
             return true;
         } catch (RuntimeException | LinkageError error) {
             if (!warned) {
@@ -156,15 +175,27 @@ public final class CpmDollRenderer {
         }
     }
 
-    private static void renderModel(PoseStack pose, MultiBufferSource buffers, Doll doll, boolean seated, int light, int overlay) {
+    private static void renderModel(PoseStack pose, MultiBufferSource buffers, Doll doll, boolean seated, DollRenderContext type, int light, int overlay) {
         SkinType skinType = doll.definition() == null ? SkinType.UNKNOWN : doll.definition().getSkinType();
         boolean thin = skinType == SkinType.SLIM || skinType == SkinType.UNKNOWN && doll.skin().model() == PlayerSkin.Model.SLIM;
         var model = model(thin);
+        model.young = switch (type) {
+            case D_FIRST_PERSON_LEFT_HAND, D_FIRST_PERSON_RIGHT_HAND,
+                 D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_FIXED -> false;
+            default -> true;
+        };
         model.riding = seated;
+        boolean referencePose = !model.young;
+        model.rightArm.xRot = model.leftArm.xRot = referencePose && seated ? -0.62831855f : 0f;
+        model.rightArm.yRot = model.leftArm.yRot = 0f;
+        model.rightArm.zRot = referencePose ? 0.1f : 0f;
+        model.leftArm.zRot = -model.rightArm.zRot;
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.leftSleeve.copyFrom(model.leftArm);
         model.rightLeg.xRot = model.leftLeg.xRot = seated ? -1.4137167f : 0f;
-        model.rightLeg.yRot = seated ? (float) Math.PI / 10f : 0f;
+        model.rightLeg.yRot = seated ? 0.31415927f : referencePose ? 0.005f : 0f;
         model.leftLeg.yRot = -model.rightLeg.yRot;
-        model.rightLeg.zRot = seated ? 0.07853982f : 0f;
+        model.rightLeg.zRot = seated ? 0.07853982f : referencePose ? 0.005f : 0f;
         model.leftLeg.zRot = -model.rightLeg.zRot;
         model.rightPants.copyFrom(model.rightLeg);
         model.leftPants.copyFrom(model.leftLeg);
@@ -203,7 +234,7 @@ public final class CpmDollRenderer {
         return wide;
     }
 
-    private static void transform(PoseStack pose, DollRenderContext type, boolean seated) {
+    private static void transform(PoseStack pose, DollRenderContext type, boolean seated, FrameContact.Fit fit) {
         switch (type) {
             case D_FIRST_PERSON_LEFT_HAND, D_FIRST_PERSON_RIGHT_HAND -> {
                 applyHandConfig(pose, type.isLeftHanded());
@@ -212,11 +243,15 @@ public final class CpmDollRenderer {
             case D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_HEAD -> DollDisplay.apply(pose, type, seated);
             case D_FIXED -> {
                 if (frameDirection == Direction.UP) {
-                    pose.translate(0, 0, 0.04);
-                    pose.mulPose(Axis.ZP.rotationDegrees(45 * frameRotation));
+                    pose.translate(0, 0, 0.001f);
+                    pose.mulPose(Axis.ZP.rotationDegrees(-45 * frameRotation));
                     pose.mulPose(Axis.YP.rotationDegrees(180));
                     pose.mulPose(Axis.XP.rotationDegrees(90));
                     pose.mulPose(Axis.YP.rotationDegrees(45 * frameRotation));
+                    if (fit != null) {
+                        fit.prepare(pose.last().pose());
+                        pose.translate(0, fit.offset, 0);
+                    }
                     pose.scale(2, 2, 2);
                 } else {
                     pose.translate(0, seated ? -0.27f : -0.35f, -0.34f);
@@ -239,8 +274,18 @@ public final class CpmDollRenderer {
                 pose.scale(0.46f, 0.46f, 0.46f);
             }
         }
-        pose.scale(-1f, -1f, 1f);
-        pose.translate(0, -1.5f, 0);
+        switch (type) {
+            case D_FIRST_PERSON_LEFT_HAND, D_FIRST_PERSON_RIGHT_HAND,
+                 D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_FIXED -> {
+                pose.mulPose(Axis.YP.rotationDegrees(180));
+                pose.scale(-0.9375f, -0.9375f, 0.9375f);
+                pose.translate(0, -1.501f, 0);
+            }
+            default -> {
+                pose.scale(-1f, -1f, 1f);
+                pose.translate(0, -1.5f, 0);
+            }
+        }
     }
 
     private static void applyHandConfig(PoseStack pose, boolean left) {

@@ -155,7 +155,11 @@ public final class CpmDollRenderer {
                     DollDisplay.apply(pose, mode, name.seated());
                     pose.mulPose(Axis.YP.rotationDegrees(180));
                 }
-                case D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_HEAD -> DollDisplay.apply(pose, mode, name.seated());
+                case D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND -> {
+                    DollDisplay.apply(pose, mode, name.seated());
+                    pose.mulPose(Axis.YP.rotationDegrees(180));
+                }
+                case D_HEAD -> DollDisplay.apply(pose, mode, name.seated());
                 case D_FIXED -> {
                     if (frameDirection == Direction.UP) {
                         fit = preview.definition() == null ? VANILLA_FITS[preview.model() == slim ? 1 : 0]
@@ -166,15 +170,15 @@ public final class CpmDollRenderer {
                         long now = System.nanoTime();
                         if (scale > 0 && now >= fit.nextCheck) {
                             normal.div(scale);
-                            var plane = matrix.transformPosition(0, 0, -0.04f, new Vector3f());
+                            var plane = matrix.transformPosition(0, 0, 0.001f, new Vector3f());
                             sample = new FloorSample(normal, plane.dot(normal), scale);
                             fit.nextCheck = now + 250_000_000L;
                         }
-                        pose.translate(0, 0, -0.04 - fit.offset);
-                        pose.mulPose(Axis.ZP.rotationDegrees(45 * frameRotation));
+                        pose.translate(0, 0, 0.001 - fit.offset);
+                        pose.mulPose(Axis.ZP.rotationDegrees(-45 * frameRotation));
                         pose.mulPose(Axis.YP.rotationDegrees(180));
                         pose.mulPose(Axis.XP.rotationDegrees(90));
-                        pose.mulPose(Axis.YP.rotationDegrees(45 * frameRotation));
+                        pose.mulPose(Axis.YP.rotationDegrees(45 * frameRotation + 180));
                         pose.scale(2, 2, 2);
                     } else {
                         pose.translate(0, name.seated() ? -0.27 : -0.35, -0.34);
@@ -197,9 +201,15 @@ public final class CpmDollRenderer {
                 }
                 default -> { return false; }
             }
+            boolean referencePose = switch (mode) {
+                case D_FIRST_PERSON_LEFT_HAND, D_FIRST_PERSON_RIGHT_HAND,
+                        D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_FIXED -> true;
+                default -> false;
+            };
+            if (referencePose) pose.scale(0.9375f, 0.9375f, 0.9375f);
             FloorSample measurement = sample;
             MultiBufferSource target = measurement == null ? buffers : type -> new MeasuringConsumer(buffers.getBuffer(type), measurement);
-            draw(preview, name.seated(), pose, target, light, overlay);
+            draw(preview, name.seated(), pose, target, light, overlay, referencePose);
             if (sample != null && Float.isFinite(sample.bottom)) {
                 fit.offset = Math.max(-1.5f, Math.min(1.2f, fit.offset + (sample.plane - sample.bottom) / sample.scale));
             }
@@ -216,7 +226,7 @@ public final class CpmDollRenderer {
         }
     }
 
-    private static void draw(Preview preview, boolean seated, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static void draw(Preview preview, boolean seated, PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean referencePose) {
         var manager = CustomPlayerModelsClient.mc.getPlayerRenderManager();
         var model = preview.model();
         model.riding = seated;
@@ -225,16 +235,18 @@ public final class CpmDollRenderer {
         model.crouching = false;
         model.setAllVisible(true);
         if (preview.definition() == null) {
-            model.rightLeg.xRot = model.leftLeg.xRot = -1.4137167f;
-            model.rightLeg.yRot = 0.31415927f;
-            model.leftLeg.yRot = -0.31415927f;
-            model.rightLeg.zRot = 0.07853982f;
-            model.leftLeg.zRot = -0.07853982f;
-            model.rightPants.copyFrom(model.rightLeg);
-            model.leftPants.copyFrom(model.leftLeg);
-            pose.scale(-1, -1, 1);
-            pose.translate(0, -1.501, 0);
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(preview.skin())), light, overlay, 1f, 1f, 1f, 1f);
+            if (referencePose) applyReferenceBasePose(model, seated);
+            else setLegPose(model, true, 0, 0);
+            try {
+                pose.scale(-1, -1, 1);
+                pose.translate(0, -1.501, 0);
+                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(preview.skin())), light, overlay, 1f, 1f, 1f, 1f);
+            } finally {
+                if (referencePose) {
+                    setArmPose(model, 0, 0);
+                    setLegPose(model, false, 0, 0);
+                }
+            }
             return;
         }
         var animation = new AnimationState(AnimationMode.PLAYER);
@@ -245,18 +257,10 @@ public final class CpmDollRenderer {
         preview.definition().itemTransforms.clear();
         try {
             manager.bindModel(model, null, buffers, preview.definition(), preview.player(), animation);
+            if (referencePose) applyReferenceBasePose(model, seated);
             manager.getAnimationEngine().prepareAnimations(preview.player().persistentState, animation, preview.definition());
             manager.bindSkin(model, texture, TextureSheetType.SKIN);
-            if (seated) {
-                model.rightLeg.xRot = -1.4137167f;
-                model.rightLeg.yRot = 0.31415927f;
-                model.rightLeg.zRot = 0.07853982f;
-                model.leftLeg.xRot = -1.4137167f;
-                model.leftLeg.yRot = -0.31415927f;
-                model.leftLeg.zRot = -0.07853982f;
-                model.rightPants.copyFrom(model.rightLeg);
-                model.leftPants.copyFrom(model.leftLeg);
-            }
+            if (!referencePose && seated) setLegPose(model, true, 0, 0);
             manager.setModelPose(model);
             pose.scale(-1, -1, 1);
             pose.translate(0, -1.501, 0);
@@ -275,11 +279,33 @@ public final class CpmDollRenderer {
             model.leftPants.render(pose, consumer, light, overlay);
         } finally {
             manager.unbindModel(model);
-            model.rightLeg.xRot = model.rightLeg.yRot = model.rightLeg.zRot = 0;
-            model.leftLeg.xRot = model.leftLeg.yRot = model.leftLeg.zRot = 0;
-            model.rightPants.copyFrom(model.rightLeg);
-            model.leftPants.copyFrom(model.leftLeg);
+            if (referencePose) setArmPose(model, 0, 0);
+            setLegPose(model, false, 0, 0);
         }
+    }
+
+    private static void applyReferenceBasePose(PlayerModel<AbstractClientPlayer> model, boolean seated) {
+        setArmPose(model, seated ? -0.62831855f : 0f, 0.1f);
+        setLegPose(model, seated, 0.005f, 0.005f);
+    }
+
+    private static void setArmPose(PlayerModel<AbstractClientPlayer> model, float pitch, float roll) {
+        model.rightArm.xRot = model.leftArm.xRot = pitch;
+        model.rightArm.yRot = model.leftArm.yRot = 0;
+        model.rightArm.zRot = roll;
+        model.leftArm.zRot = -roll;
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.leftSleeve.copyFrom(model.leftArm);
+    }
+
+    private static void setLegPose(PlayerModel<AbstractClientPlayer> model, boolean seated, float standingYaw, float standingRoll) {
+        model.rightLeg.xRot = model.leftLeg.xRot = seated ? -1.4137167f : 0f;
+        model.rightLeg.yRot = seated ? 0.31415927f : standingYaw;
+        model.leftLeg.yRot = -model.rightLeg.yRot;
+        model.rightLeg.zRot = seated ? 0.07853982f : standingRoll;
+        model.leftLeg.zRot = -model.rightLeg.zRot;
+        model.rightPants.copyFrom(model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
     }
 
     private static void handConfig(PoseStack pose, boolean left) {

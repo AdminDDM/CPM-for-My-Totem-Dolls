@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Align first- and third-person totem orientation, scale, and hand placement with Fabric 26.1.2 on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge).
+- Match the reference wall-frame scale and keep floor-frame totems upright and resting on the frame as it rotates.
+- Minecraft 1.21.11, 26.1.2, 26.2, and 26.3 keep their existing builds.
+
 ## 1.1.1
 
 - Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge): align standing and seated totems with the player’s hands in third person. First-person and item-frame placement are unchanged.

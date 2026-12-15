@@ -8,13 +8,13 @@ import org.joml.Vector3f;
 final class DollDisplay {
     private static final ItemTransform STANDING_THIRD_PERSON_RIGHT_HAND = DollDisplay.pose(6.78f, 0.05f, -0.1f, 0.03f, 0.6f, 1.13f, 0.23f);
     private static final ItemTransform STANDING_THIRD_PERSON_LEFT_HAND = DollDisplay.pose(6.78f, 0.05f, -0.1f, 0.03f, 0.6f, 1.13f, 0.23f);
-    private static final ItemTransform STANDING_FIRST_PERSON_RIGHT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 0.95f, 0.18f);
-    private static final ItemTransform STANDING_FIRST_PERSON_LEFT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 0.95f, 0.18f);
+    private static final ItemTransform STANDING_FIRST_PERSON_RIGHT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 4.75f, 0.18f);
+    private static final ItemTransform STANDING_FIRST_PERSON_LEFT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 4.75f, 0.18f);
     private static final ItemTransform STANDING_HEAD = DollDisplay.pose(0.0f, 0.0f, 0.0f, 0.0f, 16.5f, 0.0f, 1.0f);
     private static final ItemTransform SEATED_THIRD_PERSON_RIGHT_HAND = DollDisplay.pose(6.78f, 0.05f, -0.1f, 0.03f, 0.6f, 0.13f, 0.23f);
     private static final ItemTransform SEATED_THIRD_PERSON_LEFT_HAND = DollDisplay.pose(6.78f, 0.05f, -0.1f, 0.03f, 0.6f, 0.13f, 0.23f);
-    private static final ItemTransform SEATED_FIRST_PERSON_RIGHT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 0.95f, 0.18f);
-    private static final ItemTransform SEATED_FIRST_PERSON_LEFT_HAND = DollDisplay.pose(-3.19f, -52.26f, -1.7f, -2.35f, 4.4f, 0.95f, 0.18f);
+    private static final ItemTransform SEATED_FIRST_PERSON_RIGHT_HAND = DollDisplay.pose(-3.21f, -52.26f, -1.7f, -2.35f, 4.4f, 4.75f, 0.18f);
+    private static final ItemTransform SEATED_FIRST_PERSON_LEFT_HAND = DollDisplay.pose(-3.19f, -52.26f, -1.7f, -2.35f, 4.4f, 4.75f, 0.18f);
     private static final ItemTransform SEATED_HEAD = DollDisplay.pose(-180.0f, 0.0f, -180.0f, 0.0f, 6.25f, 0.0f, 1.0f);
 
     private DollDisplay() {
@@ -59,8 +59,7 @@ final class DollDisplay {
             default -> throw new IllegalArgumentException(dollRenderContext.name());
         };
         itemTransform.apply(dollRenderContext.isLeftHanded(), poseStack);
-        if (dollRenderContext != DollRenderContext.D_THIRD_PERSON_LEFT_HAND
-                && dollRenderContext != DollRenderContext.D_THIRD_PERSON_RIGHT_HAND) {
+        if (dollRenderContext == DollRenderContext.D_HEAD) {
             poseStack.translate(0.5f, 0.5f, 0.5f);
         }
         poseStack.translate(0.0f, -0.626f, 0.0f);

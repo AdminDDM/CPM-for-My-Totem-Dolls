@@ -4,6 +4,11 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ![Both CPM totem poses in first person, with animations in hands, in frames, and on the ground](docs/demo.gif)
 
+## New in 1.1.2
+
+- Aligned first- and third-person totem placement, wall-frame scale, and floor-frame rotation and contact on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge) with the Fabric 26.1.2 reference.
+- Minecraft 1.21.11 and 26.x builds were checked against the same reference and do not need a replacement.
+
 ## New in 1.1.1
 
 - Fixed third-person grip alignment for both totem poses on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge). First-person and item-frame placement are unchanged.
