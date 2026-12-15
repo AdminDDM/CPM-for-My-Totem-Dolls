@@ -1,3 +1,5 @@
+<img align="right" src="src/main/resources/assets/totem_cpm_compat/icon.png" width="64" alt="CPM for My Totem Dolls mod icon">
+
 # CPM for My Totem Dolls
 
 Turn your Custom Player Models character into a tiny Totem of Undying. This add-on connects Custom Player Models with My Totem Doll so you can use a player's custom model as a standing or seated totem. The doll keeps its custom look in your hands, in your inventory, on the ground, and in item frames. It also fixes a compatibility issue that made My Totem Doll totems invisible in players’ hands in third person when CPM was installed.
