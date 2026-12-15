@@ -6,7 +6,7 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ## New in 1.1.0
 
-Seated totems now use `| cpm2` and can use Steve or Alex without a CPM model. Third-person visibility can now be turned off in Mod Menu. See the [changelog](CHANGELOG.md).
+Seated totems now use `| cpm2` and can use Steve or Alex without a CPM model. Third-person visibility can now be turned off in the add-on’s settings. See the [changelog](CHANGELOG.md).
 
 ## How to make a CPM totem
 
@@ -34,16 +34,18 @@ If your model has no custom preset for that totem, it uses the default standing 
 
 ## Settings
 
-Open the add-on's settings in **Mod Menu** to control two options:
+Open the add-on's settings from **Mod Menu** on Fabric, or select the add-on in **Mods → Config** on Forge or NeoForge. Two options are available:
 
 - **Animate CPM totems**: turn this off to freeze custom poses on their first frame.
 - **Show Totems in Third Person**: on by default. Turn it off to hide My Totem Doll totems in players' hands in third person without hiding them in first person or other displays.
 
 ## Installation
 
-Version 1.1.0 is a **client-side Fabric add-on** for Minecraft Java **1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
+Version 1.1.0 is a **client-side add-on**. Choose the JAR for your Minecraft version and loader. Put it in your client's `mods` folder along with the matching builds of Customizable Player Models and My Totem Doll. Do not mix dependency JARs from different loaders. No server installation is needed.
 
-Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Then put the matching add-on JAR, Custom Player Models, and My Totem Doll into your client's `mods` folder. Mod Menu is optional and gives you access to both display settings. No server installation is needed.
+### Fabric
+
+Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Mod Menu is optional and gives you access to both display settings.
 
 | Minecraft | Customizable Player Models (Fabric) | My Totem Doll (Fabric) |
 | --- | --- | --- |
@@ -53,6 +55,20 @@ Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](ht
 | 26.1.2 | [0.6.28a for 26.1](https://modrinth.com/mod/custom-player-models/version/hcNBLX12) | [2.6.0+26.1+fabric](https://modrinth.com/mod/my_totem_doll/version/pkh96Lin) |
 | 26.2 | [0.6.28a for 26.2](https://modrinth.com/mod/custom-player-models/version/hZYpHt23) | [2.6.0+26.2+fabric](https://modrinth.com/mod/my_totem_doll/version/nufSSvwt) |
 | 26.3 | [0.6.28a for 26.3](https://modrinth.com/mod/custom-player-models/version/FpVAliIY) | [2.7.1+26.3+fabric](https://modrinth.com/mod/my_totem_doll/version/i13EztLH) |
+
+### Forge and NeoForge
+
+Fabric API and Mod Menu are not needed for these builds. The versions below are the combinations used for testing.
+
+| Minecraft | Loader | Customizable Player Models | My Totem Doll |
+| --- | --- | --- | --- |
+| 1.20.1 | Forge 47.4.28 | [0.6.28a](https://modrinth.com/mod/custom-player-models/version/2TmXwX5W) | [2.6.0](https://modrinth.com/mod/my_totem_doll/version/EldynNUm) |
+| 1.21.1 | NeoForge 21.1.268 | [0.6.28a](https://modrinth.com/mod/custom-player-models/version/MgXxTnW7) | [2.6.0](https://modrinth.com/mod/my_totem_doll/version/7OBALdOg) |
+| 26.1.2 | NeoForge 26.1.2.130 | [0.6.28a](https://modrinth.com/mod/custom-player-models/version/58bhJ7uw) | [2.6.0](https://modrinth.com/mod/my_totem_doll/version/p0q025Cu) |
+| 26.2 | NeoForge 26.2.0.95 | [0.6.28a](https://modrinth.com/mod/custom-player-models/version/22aKPaX8) | [2.6.0](https://modrinth.com/mod/my_totem_doll/version/9l62H4R9) |
+| 26.3 | NeoForge 26.3.0.119 | [0.6.28a](https://modrinth.com/mod/custom-player-models/version/HGI6FzDH) | [2.7.1](https://modrinth.com/mod/my_totem_doll/version/4uzkbJW0) |
+
+**Forge 1.20.1:** Forge 47.4.28 can log an `ItemStack` coremod error at startup with My Totem Doll 2.6.0. We reproduced it with CPM and My Totem Doll alone, without this add-on. The tested totem features still worked.
 
 ## Gallery
 
@@ -65,6 +81,8 @@ Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](ht
 
 ## Building from source
 
-The root project targets Minecraft 26.1.2. The other Fabric builds are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), [1.21.11](ports/1.21.11), [26.2](ports/26.2), and [26.3](ports/26.3). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.x projects target Java 25.
+The root project targets Fabric on Minecraft 26.1.2. The other Fabric builds are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), [1.21.11](ports/1.21.11), [26.2](ports/26.2), and [26.3](ports/26.3). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.x projects target Java 25.
+
+The non-Fabric builds also have separate projects: [Forge 1.20.1](ports/forge-1.20.1), NeoForge [1.21.1](ports/neoforge-1.21.1), [26.1.2](ports/neoforge-26.1.2), [26.2](ports/neoforge-26.2), and [26.3](ports/neoforge-26.3). See their project files for the exact toolchain and dependencies.
 
 [MIT License](LICENSE)

@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+group = 'io.github.rolano'
+version = '1.1.0'
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+neoForge {
+    version = '21.1.268'
+    runs { client { client() } }
+    mods { totem_cpm_compat { sourceSet(sourceSets.main) } }
+}
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+    mavenCentral()
+}
+dependencies {
+    implementation 'maven.modrinth:h1E7sQNL:MgXxTnW7'
+    implementation 'maven.modrinth:ygYU16dG:7OBALdOg'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add '-proc:none'
+}
+jar {
+    archiveBaseName = 'cpm-for-my-totem-dolls'
+    archiveClassifier = 'mc1.21.1-neoforge'
+    from('LICENSE')
+}

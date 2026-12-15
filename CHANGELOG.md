@@ -6,6 +6,7 @@
 - The seated totem tag is now `PlayerName | cpm2`. The old `PlayerName | cpm | k` remains recognized so existing items keep working.
 - A seated totem for a player without a loaded CPM model uses Steve or Alex, with the same seated pose and display transforms. The standing `| cpm` tag keeps its previous fallback.
 - Updated Fabric builds for Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3.
+- Added a Forge build for 1.20.1 and NeoForge builds for 1.21.1, 26.1.2, 26.2, and 26.3. Their settings open through **Mods → Config**.
 
 ## 1.0
 

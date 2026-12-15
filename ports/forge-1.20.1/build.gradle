@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+
+group = 'io.github.rolano'
+version = '1.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods { totem_cpm_compat { source sourceSets.main } }
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.28'
+    implementation fg.deobf('maven.modrinth:h1E7sQNL:2TmXwX5W')
+    implementation fg.deobf('maven.modrinth:ygYU16dG:EldynNUm')
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'totem-cpm-compat.refmap.json'
+    config 'totem-cpm-compat.mixins.json'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    archiveBaseName = 'cpm-for-my-totem-dolls'
+    archiveClassifier = 'mc1.20.1-forge'
+    manifest.attributes('MixinConfigs': 'totem-cpm-compat.mixins.json')
+    from('LICENSE')
+    finalizedBy 'reobfJar'
+}

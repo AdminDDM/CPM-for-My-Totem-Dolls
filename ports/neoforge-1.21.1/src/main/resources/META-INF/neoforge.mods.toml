@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="totem_cpm_compat"
+version="1.1.0"
+displayName="CPM for My Totem Dolls"
+displayURL="https://github.com/AdminDDM/CPM-for-My-Totem-Dolls"
+logoFile="assets/totem_cpm_compat/icon.png"
+authors="rolano"
+description="Render Customizable Player Models as standing and seated My Totem Doll totems."
+
+[[mixins]]
+config="totem-cpm-compat.mixins.json"
+
+[[dependencies.totem_cpm_compat]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.totem_cpm_compat]]
+modId="cpm"
+type="required"
+versionRange="[0.6.28a]"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.totem_cpm_compat]]
+modId="my_totem_doll"
+type="required"
+versionRange="[2.6.0+1.21.1+neoforge]"
+ordering="AFTER"
+side="CLIENT"

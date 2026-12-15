@@ -1,0 +1,15 @@
+pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "net.neoforged.moddev") {
+                useModule("net.neoforged:moddev-gradle:${requested.version}")
+            }
+        }
+    }
+    repositories {
+        maven { url = 'https://maven.neoforged.net/releases/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'cpm-for-my-totem-dolls'
