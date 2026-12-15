@@ -4,6 +4,10 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ![Both CPM totem poses in first person, with animations in hands, in frames, and on the ground](docs/demo.gif)
 
+## New in 1.1.1
+
+- Fixed third-person grip alignment for both totem poses on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge). First-person and item-frame placement are unchanged.
+
 ## New in 1.1.0
 
 Seated totems now use `| cpm2` and can use Steve or Alex without a CPM model. Third-person visibility can now be turned off in the add-on’s settings. See the [changelog](CHANGELOG.md).
@@ -41,7 +45,7 @@ Open the add-on's settings from **Mod Menu** on Fabric, or select the add-on in 
 
 ## Installation
 
-Version 1.1.0 is a **client-side add-on**. Choose the JAR for your Minecraft version and loader. Put it in your client's `mods` folder along with the matching builds of Customizable Player Models and My Totem Doll. Do not mix dependency JARs from different loaders. No server installation is needed.
+This is a **client-side add-on**. Choose the JAR for your Minecraft version and loader. Put it in your client's `mods` folder along with the matching builds of Customizable Player Models and My Totem Doll. Do not mix dependency JARs from different loaders. No server installation is needed.
 
 ### Fabric
 

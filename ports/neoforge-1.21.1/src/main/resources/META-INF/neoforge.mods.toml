@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="totem_cpm_compat"
-version="1.1.0"
+version="1.1.1"
 displayName="CPM for My Totem Dolls"
 displayURL="https://github.com/AdminDDM/CPM-for-My-Totem-Dolls"
 logoFile="assets/totem_cpm_compat/icon.png"

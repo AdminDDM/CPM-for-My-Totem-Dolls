@@ -59,7 +59,10 @@ final class DollDisplay {
             default -> throw new IllegalArgumentException(dollRenderContext.name());
         };
         itemTransform.apply(dollRenderContext.isLeftHanded(), poseStack);
-        poseStack.translate(0.5f, 0.5f, 0.5f);
+        if (dollRenderContext != DollRenderContext.D_THIRD_PERSON_LEFT_HAND
+                && dollRenderContext != DollRenderContext.D_THIRD_PERSON_RIGHT_HAND) {
+            poseStack.translate(0.5f, 0.5f, 0.5f);
+        }
         poseStack.translate(0.0f, -0.626f, 0.0f);
         float f = 1.0666667f;
         poseStack.scale(f, f, f);

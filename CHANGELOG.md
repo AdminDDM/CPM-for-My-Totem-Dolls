@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge): align standing and seated totems with the player’s hands in third person. First-person and item-frame placement are unchanged.
+
 ## 1.1.0
 
 - Third-person totems are visible by default. **Show Totems in Third Person** in Mod Menu can hide them in players' hands without affecting first-person, inventory, dropped items, or frames.
