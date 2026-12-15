@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "rolano.totemcpm.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CpmCollectorAccess",
+    "TotemSubmitMixin",
+    "AvatarContextMixin",
+    "TotemRendererMixin",
+    "GuiItemMixin",
+    "TagsMixin",
+    "FrameStateMixin",
+    "FrameRendererMixin",
+    "DollAvatarStateMixin",
+    "CapeLayerMixin",
+    "CpmFrameGeometryMixin",
+    "CpmFrameVertexMixin",
+    "CpmTotemAnimationStateMixin",
+    "CpmTotemAnimationEngineMixin",
+    "CpmTotemPoseChoiceMixin",
+    "CpmTotemPoseEditorMixin",
+    "VanillaFrameGeometryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

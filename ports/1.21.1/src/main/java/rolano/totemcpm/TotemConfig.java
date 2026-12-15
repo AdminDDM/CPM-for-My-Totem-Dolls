@@ -8,11 +8,15 @@ import java.nio.file.Path;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
+import java.util.function.Consumer;
 
 public final class TotemConfig {
     private static final String KEY = "animateTotems";
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("totem-cpm-compat.properties");
-    private static volatile boolean animations = load();
+    private static final String THIRD = "showThirdPersonTotems";
+    private static final Properties INITIAL = load();
+    private static volatile boolean animations = enabled(KEY);
+    private static volatile boolean thirdPerson = enabled(THIRD);
 
     private TotemConfig() {}
 
@@ -20,25 +24,38 @@ public final class TotemConfig {
         return animations;
     }
 
-    private static boolean load() {
-        if (!Files.isRegularFile(FILE)) return true;
+    public static boolean thirdPerson() { return thirdPerson; }
+
+    private static boolean enabled(String key) {
+        return !"false".equalsIgnoreCase(INITIAL.getProperty(key, "true").strip());
+    }
+
+    private static Properties load() {
+        var data = new Properties();
+        if (!Files.isRegularFile(FILE)) return data;
         try (var reader = Files.newBufferedReader(FILE)) {
-            var data = new Properties();
             data.load(reader);
-            return !"false".equalsIgnoreCase(data.getProperty(KEY, "true").strip());
+            return data;
         } catch (IOException | IllegalArgumentException error) {
             LoggerFactory.getLogger("totem_cpm_compat").warn("Could not read totem animation settings", error);
-            return true;
+            return new Properties();
         }
     }
 
     public static synchronized boolean setAnimations(boolean enabled) {
-        if (animations == enabled) return true;
+        return save(enabled, thirdPerson, v -> animations = v, enabled);
+    }
+
+    public static synchronized boolean setThirdPerson(boolean enabled) {
+        return save(animations, enabled, v -> thirdPerson = v, enabled);
+    }
+
+    private static boolean save(boolean animate, boolean show, Consumer<Boolean> apply, boolean enabled) {
         Path tmp = null;
         try {
             Files.createDirectories(FILE.getParent());
             tmp = Files.createTempFile(FILE.getParent(), "totem-cpm-compat-", ".tmp");
-            Files.writeString(tmp, KEY + "=" + enabled + System.lineSeparator());
+            Files.writeString(tmp, KEY + "=" + animate + "\n" + THIRD + "=" + show + "\n");
             try {
                 Files.move(tmp, FILE, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException error) {
@@ -52,7 +69,7 @@ public final class TotemConfig {
             }
             return false;
         } finally {
-            animations = enabled;
+            apply.accept(enabled);
         }
     }
 }

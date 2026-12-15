@@ -14,6 +14,7 @@
     "DollAvatarStateMixin",
     "CapeLayerMixin",
     "CpmFrameGeometryMixin",
+    "VanillaFrameGeometryMixin",
     "CpmFrameVertexMixin",
     "CpmTotemAnimationStateMixin",
     "CpmTotemAnimationEngineMixin",

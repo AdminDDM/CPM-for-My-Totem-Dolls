@@ -4,6 +4,10 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ![Both CPM totem poses in first person, with animations in hands, in frames, and on the ground](docs/demo.gif)
 
+## New in 1.1.0
+
+Seated totems now use `| cpm2` and can use Steve or Alex without a CPM model. Third-person visibility can now be turned off in Mod Menu. See the [changelog](CHANGELOG.md).
+
 ## How to make a CPM totem
 
 Rename a Totem of Undying in an anvil. Replace `PlayerName` with the name of the player whose CPM model you want to use.
@@ -11,9 +15,9 @@ Rename a Totem of Undying in an anvil. Replace `PlayerName` with the name of the
 | Name | Pose |
 | --- | --- |
 | `PlayerName \| cpm` | Standing |
-| `PlayerName \| cpm \| k` | Seated |
+| `PlayerName \| cpm2` | Seated |
 
-If the CPM model isn't available, the totem uses the regular My Totem Doll appearance. Capes are hidden on CPM totems.
+Already renamed totems with the old seated tag still work. If the player has no CPM model, the seated totem uses Steve or Alex with the same seated pose and display transforms. The standing tag still falls back to My Totem Doll's regular appearance. Capes are hidden on CPM totems.
 
 ![Renaming a totem in an anvil](docs/anvil.png)
 
@@ -30,15 +34,16 @@ If your model has no custom preset for that totem, it uses the default standing 
 
 ## Settings
 
-Open the add-on's settings in **Mod Menu** to turn off **Animate CPM totems**. Custom poses still work, but stay on their first frame.
+Open the add-on's settings in **Mod Menu** to control two options:
 
-![Animate CPM totems option in Mod Menu](docs/mod-menu.png)
+- **Animate CPM totems**: turn this off to freeze custom poses on their first frame.
+- **Show Totems in Third Person**: on by default. Turn it off to hide My Totem Doll totems in players' hands in third person without hiding them in first person or other displays.
 
 ## Installation
 
-Version 1.0 is a **client-side Fabric add-on** for Minecraft Java **1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
+Version 1.1.0 is a **client-side Fabric add-on** for Minecraft Java **1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3**. Each Minecraft version has its own add-on JAR.
 
-Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Then put the matching add-on JAR, Custom Player Models, and My Totem Doll into your client's `mods` folder. Mod Menu is optional and gives you access to the animation setting. No server installation is needed.
+Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft version. Then put the matching add-on JAR, Custom Player Models, and My Totem Doll into your client's `mods` folder. Mod Menu is optional and gives you access to both display settings. No server installation is needed.
 
 | Minecraft | Customizable Player Models (Fabric) | My Totem Doll (Fabric) |
 | --- | --- | --- |
@@ -60,6 +65,6 @@ Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](ht
 
 ## Building from source
 
-The root project targets Minecraft 26.1.2. The older Fabric ports are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), and [1.21.11](ports/1.21.11). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.1.2 project targets Java 25.
+The root project targets Minecraft 26.1.2. The other Fabric builds are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), [1.21.11](ports/1.21.11), [26.2](ports/26.2), and [26.3](ports/26.3). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.x projects target Java 25.
 
 [MIT License](LICENSE)

@@ -37,6 +37,8 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.Direction;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
@@ -64,7 +66,9 @@ public final class CpmDollRenderer {
     private static long generation;
     private static final Map<ModelDefinition, FloorFit> floorFits;
     private static final Map<RecordBuffer, Matrix4fc> activeBuffers;
+    private static final FloorFit[] vanillaFits = {new FloorFit(), new FloorFit()};
     private static FloorFit measuring;
+    private static AvatarRenderState measuredVanilla;
     private static float measuredBottom;
     private static float floorY;
     private static final VertexConsumer FRAME_PROBE;
@@ -133,13 +137,13 @@ public final class CpmDollRenderer {
             floorFits.clear();
         }
         if ((target = CpmDollRenderer.find(minecraft, totemName.nick())) == null) {
-            return null;
+            return fallback(totemName, null, n, n2);
         }
         ModelDefinitionLoader<GameProfile> modelDefinitionLoader = CustomPlayerModelsClient.mc.getDefinitionLoader();
         com.tom.cpm.shared.config.Player<?> player = modelDefinitionLoader.loadPlayer(target.profile(), "player");
         ModelDefinition modelDefinition = player == null ? null : player.getModelDefinition();
         if (modelDefinition == null) {
-            return null;
+            return fallback(totemName, target.skin(), n, n2);
         }
         DollKey dollKey = new DollKey(target.profile().id(), totemName.seated());
         Source source = sources.get(dollKey);
@@ -153,18 +157,33 @@ public final class CpmDollRenderer {
         }
         com.tom.cpm.shared.config.Player<?> doll = modelDefinitionLoader.loadPlayer(target.profile(), source.unique());
         if (doll == null || doll == player) {
-            return null;
+            return fallback(totemName, target.skin(), n, n2);
         }
         ModelDefinition modelDefinition3 = doll.getModelDefinition();
         if (modelDefinition3 == null || modelDefinition3 == modelDefinition) {
-            return null;
+            return fallback(totemName, target.skin(), n, n2);
         }
         SkinType skinType = modelDefinition3.getSkinType();
         boolean bl = skinType == SkinType.SLIM || skinType == SkinType.UNKNOWN && target.skin().model() == PlayerModelType.SLIM;
-        AvatarRenderer<AbstractClientPlayer> avatarRenderer = CpmDollRenderer.getRenderer(bl);
+        return createPreview(totemName, n, n2, bl, target.skin(), doll, modelDefinition3);
+    }
+
+    private static Preview fallback(TotemName name, PlayerSkin original, int light, int outline) {
+        if (!name.seated()) return null;
+        boolean slim = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0
+                : original.model() == PlayerModelType.SLIM;
+        var body = new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(
+                slim ? "entity/player/slim/alex" : "entity/player/wide/steve"));
+        var model = slim ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+        return createPreview(name, light, outline, slim, PlayerSkin.insecure(body, null, null, model), null, null);
+    }
+
+    private static Preview createPreview(TotemName totemName, int n, int n2, boolean slim,
+                                         PlayerSkin playerSkin, com.tom.cpm.shared.config.Player<?> doll,
+                                         ModelDefinition definition) {
+        AvatarRenderer<AbstractClientPlayer> avatarRenderer = getRenderer(slim);
         AvatarRenderState avatarRenderState = avatarRenderer.createRenderState();
         avatarRenderState.entityType = EntityType.PLAYER;
-        PlayerSkin playerSkin = target.skin();
         avatarRenderState.skin = playerSkin.cape() == null ? playerSkin : new PlayerSkin(playerSkin.body(), null, playerSkin.elytra(), playerSkin.model(), playerSkin.secure());
         avatarRenderState.showCape = false;
         ((DollAvatarStateAccess)((Object)avatarRenderState)).totemcpm$markDoll();
@@ -180,6 +199,7 @@ public final class CpmDollRenderer {
         avatarRenderState.showHat = true;
         avatarRenderState.lightCoords = n;
         avatarRenderState.outlineColor = n2;
+        if (doll == null) return new Preview(avatarRenderer, avatarRenderState, null);
         PlayerRenderStateAccess playerRenderStateAccess = (PlayerRenderStateAccess)((Object)avatarRenderState);
         playerRenderStateAccess.cpm$setPlayer((com.tom.cpm.shared.config.Player<Avatar>)doll);
         AnimationState animationState = new AnimationState(AnimationEngine.AnimationMode.PLAYER);
@@ -188,7 +208,7 @@ public final class CpmDollRenderer {
         AnimationState animationState2 = animationState;
         TotemAnimationState.mark(animationState2);
         playerRenderStateAccess.cpm$setAnimationState(animationState2);
-        return new Preview(avatarRenderer, avatarRenderState, modelDefinition3);
+        return new Preview(avatarRenderer, avatarRenderState, definition);
     }
 
     private static AvatarRenderer<AbstractClientPlayer> getRenderer(boolean bl) {
@@ -240,10 +260,13 @@ public final class CpmDollRenderer {
                     poseStack.mulPose(Axis.YP.rotationDegrees(180.0f));
                     poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
                     poseStack.mulPose(Axis.YP.rotationDegrees(45.0f * (float)n3));
-                    FloorFit floorFit = floorFits.computeIfAbsent(preview.definition(), modelDefinition -> new FloorFit());
+                    FloorFit floorFit = preview.definition() == null
+                            ? vanillaFits[preview.state().skin.model() == PlayerModelType.SLIM ? 1 : 0]
+                            : floorFits.computeIfAbsent(preview.definition(), modelDefinition -> new FloorFit());
                     long l = System.nanoTime();
                     if (l >= floorFit.nextCheck) {
                         measuring = floorFit;
+                        measuredVanilla = preview.definition() == null ? preview.state() : null;
                         floorY = poseStack.last().pose().m31();
                         measuredBottom = Float.POSITIVE_INFINITY;
                         floorFit.nextCheck = l + 250000000L;
@@ -274,6 +297,7 @@ public final class CpmDollRenderer {
                     CpmDollRenderer.measuring.offset = Math.clamp(CpmDollRenderer.measuring.offset + floorY - measuredBottom, -0.75f, 0.6f);
                 }
                 measuring = null;
+                measuredVanilla = null;
                 activeBuffers.clear();
             }
             poseStack.popPose();
@@ -291,6 +315,14 @@ public final class CpmDollRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * (float)handRenderingConfig.getRotationZ()));
         float f2 = (float)handRenderingConfig.getScale();
         poseStack.scale(f2, f2, f2);
+    }
+
+    public static <S> void measureVanilla(net.minecraft.client.model.Model<? super S> model,
+                                         S state, PoseStack poseStack) {
+        if (measuredVanilla != null && state == measuredVanilla) {
+            model.setupAnim(state);
+            model.root().render(poseStack, FRAME_PROBE, 0, 0);
+        }
     }
 
     public static void measureFrameVertices(RecordBuffer recordBuffer, PoseStack poseStack) {

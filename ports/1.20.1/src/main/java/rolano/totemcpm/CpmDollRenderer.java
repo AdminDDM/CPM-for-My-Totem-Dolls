@@ -43,6 +43,7 @@ public final class CpmDollRenderer {
     private static final Map<String, CompletableFuture<GameProfile>> NAMES = new LinkedHashMap<>(64, 0.75f, true);
     private static final Map<Key, Source> SOURCES = new LinkedHashMap<>(64, 0.75f, true);
     private static final Map<ModelDefinition, FloorFit> FLOOR_FITS = new WeakHashMap<>();
+    private static final FloorFit[] VANILLA_FITS = {new FloorFit(), new FloorFit()};
     private static long generation;
     private static Object world;
     private static boolean drawing;
@@ -106,11 +107,11 @@ public final class CpmDollRenderer {
             FLOOR_FITS.clear();
         }
         Target target = find(game, name.nick());
-        if (target == null) return null;
+        if (target == null) return fallback(game, name, null);
         var loader = CustomPlayerModelsClient.mc.getDefinitionLoader();
         var original = loader.loadPlayer(target.profile(), "player");
         var definition = original == null ? null : original.getModelDefinition();
-        if (definition == null) return null;
+        if (definition == null) return fallback(game, name, target);
         Key key = new Key(target.profile().getId(), name.seated());
         Source source = SOURCES.get(key);
         if (source == null || source.definition() != definition) {
@@ -122,12 +123,21 @@ public final class CpmDollRenderer {
         }
         Player<?> doll = loader.loadPlayer(target.profile(), source.id());
         ModelDefinition dollModel = doll == null ? null : doll.getModelDefinition();
-        if (dollModel == null || dollModel == definition) return null;
+        if (dollModel == null || dollModel == definition) return fallback(game, name, target);
         SkinType type = dollModel.getSkinType();
         boolean narrow = type == SkinType.SLIM || type == SkinType.UNKNOWN && target.slim();
         if (narrow && slim == null) slim = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
         if (!narrow && wide == null) wide = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER), false);
         return new Preview(narrow ? slim : wide, doll, dollModel, target.skin());
+    }
+
+    private static Preview fallback(Minecraft game, TotemName name, Target original) {
+        if (!name.seated()) return null;
+        boolean thin = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0 : original.slim();
+        if (thin && slim == null) slim = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        if (!thin && wide == null) wide = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER), false);
+        var skin = new ResourceLocation(thin ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png");
+        return new Preview(thin ? slim : wide, null, null, skin);
     }
 
     public static boolean render(PoseStack pose, MultiBufferSource buffers, DollRenderContext mode, TotemName name, int light, int overlay) {
@@ -148,7 +158,8 @@ public final class CpmDollRenderer {
                 case D_THIRD_PERSON_LEFT_HAND, D_THIRD_PERSON_RIGHT_HAND, D_HEAD -> DollDisplay.apply(pose, mode, name.seated());
                 case D_FIXED -> {
                     if (frameDirection == Direction.UP) {
-                        fit = FLOOR_FITS.computeIfAbsent(preview.definition(), ignored -> new FloorFit());
+                        fit = preview.definition() == null ? VANILLA_FITS[preview.model() == slim ? 1 : 0]
+                                : FLOOR_FITS.computeIfAbsent(preview.definition(), ignored -> new FloorFit());
                         var matrix = pose.last().pose();
                         var normal = matrix.transformDirection(0, 0, -1, new Vector3f());
                         float scale = normal.length();
@@ -213,6 +224,19 @@ public final class CpmDollRenderer {
         model.attackTime = 0;
         model.crouching = false;
         model.setAllVisible(true);
+        if (preview.definition() == null) {
+            model.rightLeg.xRot = model.leftLeg.xRot = -1.4137167f;
+            model.rightLeg.yRot = 0.31415927f;
+            model.leftLeg.yRot = -0.31415927f;
+            model.rightLeg.zRot = 0.07853982f;
+            model.leftLeg.zRot = -0.07853982f;
+            model.rightPants.copyFrom(model.rightLeg);
+            model.leftPants.copyFrom(model.leftLeg);
+            pose.scale(-1, -1, 1);
+            pose.translate(0, -1.501, 0);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(preview.skin())), light, overlay, 1f, 1f, 1f, 1f);
+            return;
+        }
         var animation = new AnimationState(AnimationMode.PLAYER);
         animation.syncState = new ServerAnimationState();
         animation.riding = seated;

@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.1.0
+
+- Third-person totems are visible by default. **Show Totems in Third Person** in Mod Menu can hide them in players' hands without affecting first-person, inventory, dropped items, or frames.
+- The seated totem tag is now `PlayerName | cpm2`. The old `PlayerName | cpm | k` remains recognized so existing items keep working.
+- A seated totem for a player without a loaded CPM model uses Steve or Alex, with the same seated pose and display transforms. The standing `| cpm` tag keeps its previous fallback.
+- Updated Fabric builds for Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, and 26.3.
+
+## 1.0
+
+- Initial release: standing and seated CPM totems and editor presets, an animation toggle, and a fix for invisible third-person totems when CPM is installed.

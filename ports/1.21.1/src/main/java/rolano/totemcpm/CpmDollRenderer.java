@@ -101,15 +101,11 @@ public final class CpmDollRenderer {
             names.clear();
         }
         Target target = find(mc, name.nick());
-        if (target == null) {
-            return null;
-        }
+        if (target == null) return fallback(name, null);
         ModelDefinitionLoader<GameProfile> loader = CustomPlayerModelsClient.mc.getDefinitionLoader();
         Player<?> original = loader.loadPlayer(target.profile(), "player");
         ModelDefinition definition = original == null ? null : original.getModelDefinition();
-        if (definition == null) {
-            return null;
-        }
+        if (definition == null) return fallback(name, target.skin());
         DollKey key = new DollKey(target.profile().getId(), name.seated());
         Source source = sources.get(key);
         if (source == null || source.definition() != definition) {
@@ -121,7 +117,17 @@ public final class CpmDollRenderer {
         }
         Player<?> doll = loader.loadPlayer(target.profile(), source.unique());
         ModelDefinition dollDefinition = doll == null ? null : doll.getModelDefinition();
-        return dollDefinition == null || dollDefinition == definition ? null : new Doll(doll, dollDefinition, target.skin());
+        return dollDefinition == null || dollDefinition == definition ? fallback(name, target.skin()) : new Doll(doll, dollDefinition, target.skin());
+    }
+
+    private static Doll fallback(TotemName name, PlayerSkin original) {
+        if (!name.seated()) return null;
+        boolean slim = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0
+                : original.model() == PlayerSkin.Model.SLIM;
+        var texture = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+                slim ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png");
+        return new Doll(null, null, new PlayerSkin(texture, null, null, null,
+                slim ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, false));
     }
 
     public static boolean render(PoseStack pose, MultiBufferSource buffers, DollRenderContext type, TotemName name, int light, int overlay) {
@@ -151,7 +157,7 @@ public final class CpmDollRenderer {
     }
 
     private static void renderModel(PoseStack pose, MultiBufferSource buffers, Doll doll, boolean seated, int light, int overlay) {
-        SkinType skinType = doll.definition().getSkinType();
+        SkinType skinType = doll.definition() == null ? SkinType.UNKNOWN : doll.definition().getSkinType();
         boolean thin = skinType == SkinType.SLIM || skinType == SkinType.UNKNOWN && doll.skin().model() == PlayerSkin.Model.SLIM;
         var model = model(thin);
         model.riding = seated;
@@ -162,6 +168,10 @@ public final class CpmDollRenderer {
         model.leftLeg.zRot = -model.rightLeg.zRot;
         model.rightPants.copyFrom(model.rightLeg);
         model.leftPants.copyFrom(model.leftLeg);
+        if (doll.definition() == null) {
+            model.renderToBuffer(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(doll.skin().texture())), light, overlay, -1);
+            return;
+        }
         AnimationState state = new AnimationState(AnimationEngine.AnimationMode.PLAYER);
         state.syncState = new ServerAnimationState();
         state.riding = seated;

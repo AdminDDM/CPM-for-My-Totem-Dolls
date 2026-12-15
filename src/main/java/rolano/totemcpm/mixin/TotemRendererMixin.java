@@ -10,11 +10,18 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import rolano.totemcpm.CpmDollRenderer;
 import rolano.totemcpm.TotemName;
+import rolano.totemcpm.TotemConfig;
 
 @Mixin(value={TotemDollRenderer.class}, remap=false)
 public abstract class TotemRendererMixin {
     @WrapMethod(method={"submit"})
     private static boolean totemcpm$render(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, ItemStack itemStack, DollRenderContext dollRenderContext, int n, int n2, int n3, Operation<Boolean> operation) {
+        if (!TotemConfig.thirdPerson()
+                && (dollRenderContext == DollRenderContext.D_THIRD_PERSON_LEFT_HAND
+                || dollRenderContext == DollRenderContext.D_THIRD_PERSON_RIGHT_HAND)
+                && TotemDollRenderer.canSubmit(itemStack)) {
+            return true;
+        }
         TotemName totemName = TotemName.parse(itemStack);
         if (totemName != null && TotemDollRenderer.canSubmit(itemStack) && CpmDollRenderer.submit(submitNodeCollector, poseStack, dollRenderContext, totemName, n, n3)) {
             return true;

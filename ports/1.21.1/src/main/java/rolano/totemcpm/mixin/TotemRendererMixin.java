@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import rolano.totemcpm.CpmDollRenderer;
 import rolano.totemcpm.TotemName;
+import rolano.totemcpm.TotemConfig;
 
 @Mixin(value = TotemDollRenderer.class, remap = false)
 public abstract class TotemRendererMixin {
@@ -30,7 +31,13 @@ public abstract class TotemRendererMixin {
     }
 
     private static boolean totemcpm$try(PoseStack pose, ItemStack stack, DollRenderContext type, int light, int overlay, MultiBufferSource buffer) {
+        if (totemcpm$hide(type) && TotemDollRenderer.canRender(stack)) return true;
         TotemName name = TotemName.parse(stack);
         return name != null && TotemDollRenderer.canRender(stack) && CpmDollRenderer.render(pose, buffer, type, name, light, overlay);
+    }
+    private static boolean totemcpm$hide(DollRenderContext context) {
+        return !TotemConfig.thirdPerson()
+                && (context == DollRenderContext.D_THIRD_PERSON_LEFT_HAND
+                || context == DollRenderContext.D_THIRD_PERSON_RIGHT_HAND);
     }
 }

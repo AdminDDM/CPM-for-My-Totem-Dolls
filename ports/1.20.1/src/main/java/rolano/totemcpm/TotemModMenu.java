@@ -30,10 +30,13 @@ implements ModMenuApi {
         protected void init() {
             int n = (this.width - 228) / 2;
             int n2 = this.height / 2;
-            this.addRenderableWidget(CycleButton.onOffBuilder(TotemConfig.animations()).create(n, n2 - 10, 228, 20, Component.translatable("totem_cpm_compat.animations"), (cycleButton, bl) -> {
+            this.addRenderableWidget(CycleButton.onOffBuilder(TotemConfig.animations()).create(n, n2 - 16, 228, 20, Component.translatable("totem_cpm_compat.animations"), (cycleButton, bl) -> {
                 this.saveFailed = !TotemConfig.setAnimations(bl);
             }));
-            this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose()).bounds(n, n2 + 34, 228, 20).build());
+            this.addRenderableWidget(CycleButton.onOffBuilder(TotemConfig.thirdPerson()).create(n, n2 + 8, 228, 20, Component.translatable("totem_cpm_compat.third_person"), (button, enabled) -> {
+                this.saveFailed = !TotemConfig.setThirdPerson(enabled);
+            }));
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose()).bounds(n, n2 + 52, 228, 20).build());
         }
 
         @Override
@@ -41,7 +44,7 @@ implements ModMenuApi {
             super.render(guiGraphicsExtractor, n, n2, f);
             guiGraphicsExtractor.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 38, -1);
             if (this.saveFailed) {
-                guiGraphicsExtractor.drawCenteredString(this.font, Component.translatable("totem_cpm_compat.save_failed"), this.width / 2, this.height / 2 + 17, -34953);
+                guiGraphicsExtractor.drawCenteredString(this.font, Component.translatable("totem_cpm_compat.save_failed"), this.width / 2, this.height / 2 + 33, -34953);
             }
         }
 

@@ -18,7 +18,8 @@
     "CpmTotemAnimationStateMixin",
     "CpmTotemAnimationEngineMixin",
     "CpmTotemPoseChoiceMixin",
-    "CpmTotemPoseEditorMixin"
+    "CpmTotemPoseEditorMixin",
+    "VanillaFrameGeometryMixin"
   ],
   "injectors": {
     "defaultRequire": 1
