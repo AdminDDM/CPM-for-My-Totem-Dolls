@@ -19,9 +19,10 @@ minecraft {
 }
 
 repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup 'maven.modrinth' }
+    // ForgeGradle supplies its own mapped dependency repository; do not make Modrinth exclusive.
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
     }
     mavenCentral()
 }
