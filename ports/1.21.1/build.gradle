@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'io.github.rolano'
-version = '1.1.2'
+version = '1.1.3'
 
 repositories {
     exclusiveContent {
@@ -41,5 +41,5 @@ tasks.withType(JavaCompile).configureEach {
 jar { from('LICENSE') }
 
 tasks.named('remapJar') {
-    archiveFileName = 'cpm-for-my-totem-dolls-1.0-mc1.21.1-fabric.jar'
+    archiveFileName = 'cpm-for-my-totem-dolls-' + project.version + '-mc1.21.1-fabric.jar'
 }

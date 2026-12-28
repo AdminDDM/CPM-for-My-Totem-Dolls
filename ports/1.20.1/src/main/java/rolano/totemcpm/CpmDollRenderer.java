@@ -2,6 +2,7 @@ package rolano.totemcpm;
 
 import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -41,9 +42,10 @@ import org.slf4j.LoggerFactory;
 
 public final class CpmDollRenderer {
     private static final Map<String, CompletableFuture<GameProfile>> NAMES = new LinkedHashMap<>(64, 0.75f, true);
+    private static final Map<String, Target> REMOTE_SKINS = new LinkedHashMap<>();
     private static final Map<Key, Source> SOURCES = new LinkedHashMap<>(64, 0.75f, true);
     private static final Map<ModelDefinition, FloorFit> FLOOR_FITS = new WeakHashMap<>();
-    private static final FloorFit[] VANILLA_FITS = {new FloorFit(), new FloorFit()};
+    private static final FloorFit[] VANILLA_FITS = {new FloorFit(), new FloorFit(), new FloorFit(), new FloorFit()};
     private static long generation;
     private static Object world;
     private static boolean drawing;
@@ -77,11 +79,26 @@ public final class CpmDollRenderer {
         }
         String key = nick.toLowerCase(Locale.ROOT);
         if (NAMES.size() >= 128 && !NAMES.containsKey(key)) {
-            NAMES.remove(NAMES.keySet().iterator().next());
+            String evicted = NAMES.keySet().iterator().next();
+            NAMES.remove(evicted);
+            REMOTE_SKINS.remove(evicted);
         }
         CompletableFuture<GameProfile> future = NAMES.computeIfAbsent(key, k -> lookup(game, k));
         GameProfile profile = future.getNow(null);
-        return profile == null ? null : new Target(profile, DefaultPlayerSkin.getDefaultSkin(profile.getId()), DefaultPlayerSkin.getSkinModelName(profile.getId()).equals("slim"));
+        if (profile == null) return null;
+        Target cached = REMOTE_SKINS.get(key);
+        if (cached != null) return cached;
+        Target pending = new Target(profile, DefaultPlayerSkin.getDefaultSkin(profile.getId()),
+                DefaultPlayerSkin.getSkinModelName(profile.getId()).equals("slim"));
+        REMOTE_SKINS.put(key, pending);
+        game.getSkinManager().registerSkins(profile, (type, location, texture) -> {
+            if (type != MinecraftProfileTexture.Type.SKIN) return;
+            game.execute(() -> {
+                if (NAMES.get(key) != future) return;
+                REMOTE_SKINS.put(key, new Target(profile, location, "slim".equals(texture.getMetadata("model"))));
+            });
+        }, false);
+        return REMOTE_SKINS.get(key);
     }
 
     private static CompletableFuture<GameProfile> lookup(Minecraft game, String name) {
@@ -103,6 +120,7 @@ public final class CpmDollRenderer {
         if (world != game.level) {
             world = game.level;
             NAMES.clear();
+            REMOTE_SKINS.clear();
             SOURCES.clear();
             FLOOR_FITS.clear();
         }
@@ -132,11 +150,12 @@ public final class CpmDollRenderer {
     }
 
     private static Preview fallback(Minecraft game, TotemName name, Target original) {
-        if (!name.seated()) return null;
         boolean thin = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0 : original.slim();
         if (thin && slim == null) slim = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
         if (!thin && wide == null) wide = new PlayerModel<>(game.getEntityModels().bakeLayer(ModelLayers.PLAYER), false);
-        var skin = new ResourceLocation(thin ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png");
+        var skin = original != null && !(original.skin().getNamespace().equals("minecraft")
+                && original.skin().getPath().startsWith("textures/entity/player/"))
+                ? original.skin() : new ResourceLocation(thin ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png");
         return new Preview(thin ? slim : wide, null, null, skin);
     }
 
@@ -162,7 +181,7 @@ public final class CpmDollRenderer {
                 case D_HEAD -> DollDisplay.apply(pose, mode, name.seated());
                 case D_FIXED -> {
                     if (frameDirection == Direction.UP) {
-                        fit = preview.definition() == null ? VANILLA_FITS[preview.model() == slim ? 1 : 0]
+                        fit = preview.definition() == null ? VANILLA_FITS[(preview.model() == slim ? 2 : 0) + (name.seated() ? 1 : 0)]
                                 : FLOOR_FITS.computeIfAbsent(preview.definition(), ignored -> new FloorFit());
                         var matrix = pose.last().pose();
                         var normal = matrix.transformDirection(0, 0, -1, new Vector3f());
@@ -236,16 +255,17 @@ public final class CpmDollRenderer {
         model.setAllVisible(true);
         if (preview.definition() == null) {
             if (referencePose) applyReferenceBasePose(model, seated);
-            else setLegPose(model, true, 0, 0);
+            else {
+                setArmPose(model, 0, 0);
+                setLegPose(model, seated, 0, 0);
+            }
             try {
                 pose.scale(-1, -1, 1);
                 pose.translate(0, -1.501, 0);
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(preview.skin())), light, overlay, 1f, 1f, 1f, 1f);
             } finally {
-                if (referencePose) {
-                    setArmPose(model, 0, 0);
-                    setLegPose(model, false, 0, 0);
-                }
+                setArmPose(model, 0, 0);
+                setLegPose(model, false, 0, 0);
             }
             return;
         }

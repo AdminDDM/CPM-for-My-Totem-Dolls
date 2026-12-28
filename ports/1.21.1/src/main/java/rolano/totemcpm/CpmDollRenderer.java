@@ -50,7 +50,7 @@ public final class CpmDollRenderer {
     private static int frameRotation;
     private static final Map<ModelDefinition, FrameContact.Fit[]> frameFits = new WeakHashMap<>();
     private static final FrameContact.Fit[] vanillaFrameFits =
-            {new FrameContact.Fit(), new FrameContact.Fit()};
+            {new FrameContact.Fit(), new FrameContact.Fit(), new FrameContact.Fit(), new FrameContact.Fit()};
     private static final Map<String, CompletableFuture<ResolvableProfile>> names = new LinkedHashMap<>(64, 0.75f, true);
     private static final Map<DollKey, Source> sources = new LinkedHashMap<>();
 
@@ -126,9 +126,12 @@ public final class CpmDollRenderer {
     }
 
     private static Doll fallback(TotemName name, PlayerSkin original) {
-        if (!name.seated()) return null;
         boolean slim = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0
                 : original.model() == PlayerSkin.Model.SLIM;
+        if (original != null && !(original.texture().getNamespace().equals("minecraft")
+                && original.texture().getPath().startsWith("textures/entity/player/"))) {
+            return new Doll(null, null, original);
+        }
         var texture = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
                 slim ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png");
         return new Doll(null, null, new PlayerSkin(texture, null, null, null,
@@ -149,7 +152,7 @@ public final class CpmDollRenderer {
             FrameContact.Fit fit = null;
             if (type == DollRenderContext.D_FIXED && frameDirection == Direction.UP) {
                 if (doll.definition() == null) {
-                    fit = vanillaFrameFits[doll.skin().model() == PlayerSkin.Model.SLIM ? 1 : 0];
+                    fit = vanillaFrameFits[(doll.skin().model() == PlayerSkin.Model.SLIM ? 2 : 0) + (name.seated() ? 1 : 0)];
                 } else {
                     fit = frameFits.computeIfAbsent(doll.definition(),
                             unused -> new FrameContact.Fit[] {new FrameContact.Fit(), new FrameContact.Fit()})[name.seated() ? 1 : 0];
