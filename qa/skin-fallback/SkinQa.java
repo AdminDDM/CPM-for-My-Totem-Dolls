@@ -67,18 +67,22 @@ public final class SkinQa {
     public static void tick(Minecraft mc) {
         if (phase < 0) return;
         try {
-            if (++elapsed > 12000) throw new AssertionError("overall QA timeout");
+            if (++elapsed > 6000) throw new AssertionError("overall QA timeout phase=" + phase + " case=" + caseIndex);
             if (phase == 0) {
-                Object screen = screen(mc);
-                if (screen instanceof TitleScreen && overlay(mc) == null) {
+                Object screen = screen(mc), overlay = overlay(mc);
+                if (elapsed % 100 == 0) log("startup screen=" + (screen == null ? "null" : screen.getClass().getName()) + " overlay=" + (overlay == null ? "null" : overlay.getClass().getName()));
+                // Dev clients sometimes show an onboarding screen instead of the title; use a
+                // clean TitleScreen as the parent after the initial resources have finished.
+                if (overlay == null && (screen instanceof TitleScreen || elapsed >= 200)) {
                     phase=1;
+                    log("opening test world");
                     mc.options.pauseOnLostFocus=false;
-                    openWorld(mc,screen);
-                }
+                    openWorld(mc,screen instanceof TitleScreen ? screen : new TitleScreen());
+                } else if (elapsed >= 800) throw new AssertionError("startup overlay did not finish");
                 return;
             }
             if (phase == 1) {
-                if (mc.player == null || mc.level == null) return;
+                if (mc.player == null || mc.level == null) { if (elapsed>2000) throw new AssertionError("world did not open: "+screen(mc)); return; }
                 if (++readyTicks < 40) return;
                 String nick = mc.getUser().getName();
                 CASES.add(new Case(nick,false,"",1,false));
@@ -92,7 +96,7 @@ public final class SkinQa {
                 return;
             }
             if (mc.player == null || mc.level == null) throw new AssertionError("world disconnected");
-            if (++caseTicks > 1800) throw new AssertionError("case timeout: " + current.tag() + " mode " + current.mode() + " first=" + first + " third=" + third);
+            if (++caseTicks > 1000) throw new AssertionError("case timeout: " + current.tag() + " mode " + current.mode() + " first=" + first + " third=" + third);
             Object result = prepared(new TotemName(current.nick(),current.seated()));
             if (result == null) return;
             ModelDefinition def = (ModelDefinition) accessor(result,"definition");
@@ -137,6 +141,7 @@ public final class SkinQa {
 
     private static void begin(Minecraft mc) throws Exception {
         current = CASES.get(caseIndex);
+        log("begin case " + current.tag() + " mode=" + current.mode());
         caseTicks=0; first=false; third=false; readyForCase=false; activeDefinition=null; wrongAnimation=false; animationTimes.clear();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         TotemConfig.setAnimations(current.mode()!=3);

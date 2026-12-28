@@ -50,7 +50,7 @@ jobs:
           # Never run the full game asset downloader (includes music).
           bash ./gradlew --no-daemon tasks --all > /tmp/mtd-tasks.txt
           grep -q '^downloadAssets[[:space:]]' /tmp/mtd-tasks.txt
-          timeout 900 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          timeout 360 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
           grep -F 'MTD-QA: ALL_CASES_PASS count=12' mtd-qa.log
           ! grep -F 'MTD-QA: FAIL' mtd-qa.log
       - uses: actions/upload-artifact@v4
