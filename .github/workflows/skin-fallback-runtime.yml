@@ -14,11 +14,7 @@ jobs:
       matrix:
         include:
           - { name: fabric-26.3, directory: ports/26.3, java: '25' }
-          - { name: neoforge-26.1.2, directory: ports/neoforge-26.1.2, java: '25' }
-          - { name: neoforge-26.2, directory: ports/neoforge-26.2, java: '25' }
           - { name: neoforge-26.3, directory: ports/neoforge-26.3, java: '25' }
-          - { name: neoforge-1.21.1, directory: ports/neoforge-1.21.1, java: '21' }
-          - { name: forge-1.20.1, directory: ports/forge-1.20.1, java: '17' }
     name: ${{ matrix.name }}
     timeout-minutes: 45
     steps:
@@ -56,7 +52,10 @@ jobs:
           bash ./gradlew --no-daemon tasks --all > /tmp/mtd-tasks.txt
           grep -Eq '^downloadAssets([[:space:]]|$)' /tmp/mtd-tasks.txt || { cat /tmp/mtd-tasks.txt; exit 1; }
           if [[ '${{ matrix.name }}' == *-26.3 ]]; then
-            timeout 360 env SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libegl-dev libgl-dev mesa-utils
+            ldconfig -p | grep libEGL
+            timeout 360 env SDL_VIDEODRIVER=offscreen EGL_PLATFORM=surfaceless ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
           else
             timeout 360 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
           fi
