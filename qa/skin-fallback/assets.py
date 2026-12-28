@@ -29,4 +29,10 @@ for name in ['fabric-loom/assets','minecraft/assets','forge_gradle/assets','neof
   for q in ['indexes','objects']:
    dest=p/q
    if not dest.exists():dest.symlink_to(root/q,target_is_directory=True)
+# ModDevGradle normally writes this file during downloadAssets; supply the
+# exact format from its DownloadedAssetsReference with our filtered asset cache.
+if sys.argv[1].startswith('neoforge-'):
+ p=Path('ports')/sys.argv[1]/'build/moddev/minecraft_assets.properties'
+ p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_text(f"assets_root={root.as_posix()}\nasset_index={a['id']}\n")
 print("QA assets",a['id'],len(entries))

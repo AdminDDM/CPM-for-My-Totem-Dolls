@@ -9,14 +9,16 @@ java {
 }
 neoForge {
     version = '26.3.0.119'
+    runs { client { client() } }
+    mods { totem_cpm_compat { sourceSet sourceSets.main } }
 }
 repositories {
     mavenCentral()
     maven { url = 'https://api.modrinth.com/maven' }
 }
 dependencies {
-    compileOnly 'maven.modrinth:h1E7sQNL:HGI6FzDH'
-    compileOnly 'maven.modrinth:ygYU16dG:4uzkbJW0'
+    implementation 'maven.modrinth:h1E7sQNL:HGI6FzDH'
+    implementation 'maven.modrinth:ygYU16dG:4uzkbJW0'
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.5'
 }
 tasks.withType(JavaCompile).configureEach {

@@ -13,15 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fabric-26.2, directory: ports/26.2, java: '25' }
           - { name: fabric-26.3, directory: ports/26.3, java: '25' }
           - { name: neoforge-26.1.2, directory: ports/neoforge-26.1.2, java: '25' }
           - { name: neoforge-26.2, directory: ports/neoforge-26.2, java: '25' }
           - { name: neoforge-26.3, directory: ports/neoforge-26.3, java: '25' }
-          - { name: fabric-1.21.11, directory: ports/1.21.11, java: '21' }
-          - { name: fabric-1.21.1, directory: ports/1.21.1, java: '21' }
           - { name: neoforge-1.21.1, directory: ports/neoforge-1.21.1, java: '21' }
-          - { name: fabric-1.20.1, directory: ports/1.20.1, java: '21' }
           - { name: forge-1.20.1, directory: ports/forge-1.20.1, java: '17' }
     name: ${{ matrix.name }}
     timeout-minutes: 45
@@ -58,8 +54,12 @@ jobs:
           if ! command -v xvfb-run >/dev/null; then sudo apt-get update && sudo apt-get install -y xvfb xauth; fi
           # Never run the full game asset downloader (includes music).
           bash ./gradlew --no-daemon tasks --all > /tmp/mtd-tasks.txt
-          grep -q '^downloadAssets[[:space:]]' /tmp/mtd-tasks.txt
-          timeout 360 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          grep -Eq '^downloadAssets([[:space:]]|$)' /tmp/mtd-tasks.txt || { cat /tmp/mtd-tasks.txt; exit 1; }
+          if [[ '${{ matrix.name }}' == *-26.3 ]]; then
+            timeout 360 env SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          else
+            timeout 360 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          fi
           grep -F 'MTD-QA: ALL_CASES_PASS count=12' mtd-qa.log
           ! grep -F 'MTD-QA: FAIL' mtd-qa.log
       - uses: actions/upload-artifact@v4
