@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+- Both standing and seated totems use the ordinary Minecraft skin of the named player when a CPM model is unavailable.
+- Preserve classic/slim arms and existing pose, size and placement.
+- Use Steve or Alex only when the player's skin is unavailable.
+- Resolve ordinary skins for players outside the world on Minecraft 1.20.1.
+- Keep separate floor-frame alignment for standing and seated vanilla fallback models.
+
 ## 1.1.2
 
 - Align first- and third-person totem orientation, scale, and hand placement with Fabric 26.1.2 on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge).

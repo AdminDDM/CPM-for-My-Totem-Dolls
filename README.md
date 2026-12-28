@@ -6,6 +6,10 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ![Both CPM totem poses in first person, with animations in hands, in frames, and on the ground](docs/demo.gif)
 
+## New in 1.1.3
+
+Both standing and seated CPM totems now use the named player's ordinary Minecraft skin when no CPM model is available. The pose, size, display transforms and classic/slim arm width are preserved. Steve or Alex is shown only while the skin is unavailable.
+
 ## New in 1.1.2
 
 - Aligned first- and third-person totem placement, wall-frame scale, and floor-frame rotation and contact on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge) with the Fabric 26.1.2 reference.
@@ -28,7 +32,7 @@ Rename a Totem of Undying in an anvil. Replace `PlayerName` with the name of the
 | `PlayerName \| cpm` | Standing |
 | `PlayerName \| cpm2` | Seated |
 
-Already renamed totems with the old seated tag still work. If the player has no CPM model, the seated totem uses Steve or Alex with the same seated pose and display transforms. The standing tag still falls back to My Totem Doll's regular appearance. Capes are hidden on CPM totems.
+Already renamed totems with the old seated tag still work. If the player has no CPM model, both tags use the player's regular Minecraft skin, with their matching classic or slim model. If the skin cannot be loaded, the totem temporarily uses Steve or Alex; CPM models take precedence once they become available. Capes are hidden on CPM totems.
 
 ![Renaming a totem in an anvil](docs/anvil.png)
 
