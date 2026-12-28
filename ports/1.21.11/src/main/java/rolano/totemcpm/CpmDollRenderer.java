@@ -66,7 +66,7 @@ public final class CpmDollRenderer {
     private static long generation;
     private static final Map<ModelDefinition, FloorFit> floorFits;
     private static final Map<RecordBuffer, Matrix4fc> activeBuffers;
-    private static final FloorFit[] vanillaFits = {new FloorFit(), new FloorFit()};
+    private static final FloorFit[] vanillaFits = {new FloorFit(), new FloorFit(), new FloorFit(), new FloorFit()};
     private static FloorFit measuring;
     private static AvatarRenderState measuredVanilla;
     private static float measuredBottom;
@@ -169,9 +169,13 @@ public final class CpmDollRenderer {
     }
 
     private static Preview fallback(TotemName name, PlayerSkin original, int light, int outline) {
-        if (!name.seated()) return null;
         boolean slim = original == null ? (name.nick().toLowerCase(Locale.ROOT).hashCode() & 1) != 0
                 : original.model() == PlayerModelType.SLIM;
+        if (original != null && !(original.body().texturePath().getNamespace().equals("minecraft")
+                && (original.body().texturePath().getPath().startsWith("textures/entity/player/")
+                || original.body().texturePath().getPath().startsWith("entity/player/")))) {
+            return createPreview(name, light, outline, slim, original, null, null);
+        }
         var body = new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(
                 slim ? "entity/player/slim/alex" : "entity/player/wide/steve"));
         var model = slim ? PlayerModelType.SLIM : PlayerModelType.WIDE;
@@ -261,7 +265,7 @@ public final class CpmDollRenderer {
                     poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
                     poseStack.mulPose(Axis.YP.rotationDegrees(45.0f * (float)n3));
                     FloorFit floorFit = preview.definition() == null
-                            ? vanillaFits[preview.state().skin.model() == PlayerModelType.SLIM ? 1 : 0]
+                            ? vanillaFits[(preview.state().skin.model() == PlayerModelType.SLIM ? 2 : 0) + (bl9 ? 1 : 0)]
                             : floorFits.computeIfAbsent(preview.definition(), modelDefinition -> new FloorFit());
                     long l = System.nanoTime();
                     if (l >= floorFit.nextCheck) {

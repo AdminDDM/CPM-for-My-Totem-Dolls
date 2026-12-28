@@ -1,0 +1,84 @@
+name: Skin fallback in-world QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - { name: fabric-26.1.2, directory: '.', java: '25' }
+          - { name: fabric-26.2, directory: ports/26.2, java: '25' }
+          - { name: fabric-26.3, directory: ports/26.3, java: '25' }
+          - { name: neoforge-26.1.2, directory: ports/neoforge-26.1.2, java: '25' }
+          - { name: neoforge-26.2, directory: ports/neoforge-26.2, java: '25' }
+          - { name: neoforge-26.3, directory: ports/neoforge-26.3, java: '25' }
+          - { name: fabric-1.21.11, directory: ports/1.21.11, java: '21' }
+          - { name: fabric-1.21.1, directory: ports/1.21.1, java: '21' }
+          - { name: neoforge-1.21.1, directory: ports/neoforge-1.21.1, java: '21' }
+          - { name: fabric-1.20.1, directory: ports/1.20.1, java: '21' }
+          - { name: forge-1.20.1, directory: ports/forge-1.20.1, java: '17' }
+    name: ${{ matrix.name }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.name == 'fabric-1.20.1'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Build
+        working-directory: ${{ matrix.directory }}
+        run: bash ./gradlew --no-daemon build
+      - name: Preserve production JAR
+        shell: bash
+        run: |
+          mkdir -p release
+          find "${{ matrix.directory }}/build/libs" -maxdepth 1 -name 'cpm-for-my-totem-dolls-1.1.3-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} release/ \;
+          test "$(find release -name '*.jar' | wc -l)" -eq 1
+          sha256sum release/*.jar
+      - name: Install test-only fixture
+        run: python3 qa/skin-fallback/install.py "${{ matrix.directory }}"
+      - name: Prepare non-audio game assets
+        run: python3 qa/skin-fallback/assets.py "${{ matrix.name }}" 
+      - name: Run integrated-world client test
+        working-directory: ${{ matrix.directory }}
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update && sudo apt-get install -y xvfb xauth; fi
+          # Never run the full game asset downloader (includes music).
+          bash ./gradlew --no-daemon tasks --all > /tmp/mtd-tasks.txt
+          grep -Eq '^downloadAssets([[:space:]]|$)' /tmp/mtd-tasks.txt || { cat /tmp/mtd-tasks.txt; exit 1; }
+          if [[ '${{ matrix.name }}' == *-26.3 ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libegl-dev libgl-dev mesa-utils
+            ldconfig -p | grep libEGL
+            timeout 360 env SDL_VIDEODRIVER=offscreen EGL_PLATFORM=surfaceless ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          else
+            timeout 360 env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=true xvfb-run -a bash ./gradlew --no-daemon runClient -x downloadAssets 2>&1 | tee mtd-qa.log
+          fi
+          grep -F 'MTD-QA: ALL_CASES_PASS count=12' mtd-qa.log
+          ! grep -F 'MTD-QA: FAIL' mtd-qa.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ${{ matrix.name }}-verified
+          path: |
+            release/*.jar
+            ${{ matrix.directory }}/mtd-qa.log
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ${{ matrix.name }}-qa-log
+          path: ${{ matrix.directory }}/mtd-qa.log
+          if-no-files-found: ignore

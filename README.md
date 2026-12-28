@@ -6,6 +6,10 @@ Turn your Custom Player Models character into a tiny Totem of Undying. This add-
 
 ![Both CPM totem poses in first person, with animations in hands, in frames, and on the ground](docs/demo.gif)
 
+## New in 1.1.3
+
+Both standing and seated CPM totems now use the named player's ordinary Minecraft skin when no CPM model is available. The pose, size, display transforms and classic/slim arm width are preserved. Steve or Alex is shown only while the skin is unavailable.
+
 ## New in 1.1.2
 
 - Aligned first- and third-person totem placement, wall-frame scale, and floor-frame rotation and contact on Minecraft 1.20.1 (Fabric and Forge) and 1.21.1 (Fabric and NeoForge) with the Fabric 26.1.2 reference.
@@ -28,7 +32,7 @@ Rename a Totem of Undying in an anvil. Replace `PlayerName` with the name of the
 | `PlayerName \| cpm` | Standing |
 | `PlayerName \| cpm2` | Seated |
 
-Already renamed totems with the old seated tag still work. If the player has no CPM model, the seated totem uses Steve or Alex with the same seated pose and display transforms. The standing tag still falls back to My Totem Doll's regular appearance. Capes are hidden on CPM totems.
+Already renamed totems with the old seated tag still work. If the player has no CPM model, both tags use the player's regular Minecraft skin, with their matching classic or slim model. If the skin is unavailable, the totem uses Steve or Alex; CPM models take precedence once they become available. Capes are hidden on CPM totems.
 
 ![Renaming a totem in an anvil](docs/anvil.png)
 
@@ -90,9 +94,13 @@ Fabric API and Mod Menu are not needed for these builds. The versions below are 
   <img src="docs/pig-totems.png" width="48%" alt="A pig model next to its standing and seated totems">
 </p>
 
+## In-game verification
+
+Version 1.1.3 was verified in local Minecraft worlds on every supported version and loader. The integration harness exercises actual named totems in first and third person, public classic and slim skins, missing profiles, the legacy seated name, the CPM model path, and animation selection and freezing. See the [test plan and results](qa/skin-fallback/README.md).
+
 ## Building from source
 
-The root project targets Fabric on Minecraft 26.1.2. The other Fabric builds are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), [1.21.11](ports/1.21.11), [26.2](ports/26.2), and [26.3](ports/26.3). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.x projects target Java 25.
+The root project targets Fabric on Minecraft 26.1.2. The other Fabric builds are separate Gradle projects: [1.20.1](ports/1.20.1), [1.21.1](ports/1.21.1), [1.21.11](ports/1.21.11), [26.2](ports/26.2), and [26.3](ports/26.3). Run `./gradlew build` (or `gradlew.bat build` on Windows) from the matching directory. The older ports target Java 17 (1.20.1) or Java 21 (1.21.1 and 1.21.11); the 26.x projects target Java 25. For the Fabric 1.20.1 Gradle build, use JDK 21 to run Gradle and install a JDK 17 toolchain for the Java 17 game target.
 
 The non-Fabric builds also have separate projects: [Forge 1.20.1](ports/forge-1.20.1), NeoForge [1.21.1](ports/neoforge-1.21.1), [26.1.2](ports/neoforge-26.1.2), [26.2](ports/neoforge-26.2), and [26.3](ports/neoforge-26.3). See their project files for the exact toolchain and dependencies.
 
