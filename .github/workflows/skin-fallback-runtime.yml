@@ -13,7 +13,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fabric-26.1.2, directory: '.', java: '25' }
+          - { name: fabric-26.2, directory: ports/26.2, java: '25' }
+          - { name: fabric-26.3, directory: ports/26.3, java: '25' }
+          - { name: neoforge-26.1.2, directory: ports/neoforge-26.1.2, java: '25' }
+          - { name: neoforge-26.2, directory: ports/neoforge-26.2, java: '25' }
+          - { name: neoforge-26.3, directory: ports/neoforge-26.3, java: '25' }
+          - { name: fabric-1.21.11, directory: ports/1.21.11, java: '21' }
+          - { name: fabric-1.21.1, directory: ports/1.21.1, java: '21' }
+          - { name: neoforge-1.21.1, directory: ports/neoforge-1.21.1, java: '21' }
+          - { name: fabric-1.20.1, directory: ports/1.20.1, java: '21' }
+          - { name: forge-1.20.1, directory: ports/forge-1.20.1, java: '17' }
     name: ${{ matrix.name }}
     timeout-minutes: 45
     steps:
